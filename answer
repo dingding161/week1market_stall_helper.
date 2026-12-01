@@ -1,0 +1,148 @@
+mport 'dart:io';
+
+/// A small price helper for Ekai's tilapia stall in Kalokol.
+const String stallName = 'Ekai\'s Tilapia Stall';
+const String productName = 'tilapia';
+const int pricePerKg = 350; // Kenyan shillings per kilogram
+const int discountEveryKg = 10;
+
+void main() {
+  print('$stallName');
+  print('Price: KSh $pricePerKg per kg');
+  print('Buy ${discountEveryKg - 1} kg and the next kilogram is free.');
+  print('\nPrice list:');
+
+  for (var kilograms = 1; kilograms <= 12; kilograms++) {
+    final total = applyDiscount(kilograms);
+    print('$kilograms kg: KSh $total');
+  }
+
+  print('\nEnter a quantity to get a quote, or type done to finish.');
+  while (true) {
+    stdoutWrite('Kilograms: ');
+    final entry = stdinRead().trim().toLowerCase();
+    if (entry == 'done') break
+
+   final kilograms = int.tryParse(entry);
+    if (kilograms == null || kilograms <= 0) {
+      print('Please enter a whole number greater than zero, or done.');
+      continue;
+    }
+
+    print('${marketAdvice(kilograms)} Total: KSh ${applyDiscount(kilograms)}.');
+  }
+# Week 1 Market Stall Helper
+
+## What the program does
+
+`market_stall_helper.dart` helps a seller quote tilapia prices, apply a quantity discount, and see how many kilograms reach a savings goal. The example uses KSh 350 per kilogram; change `pricePerKg` to the real price for the stall you are representing.
+
+## How to run it
+
+Open a terminal in this project folder and run:
+
+```sh
+dart run market_stall_helper.dart
+```
+
+The program prints a price list, accepts kilogram quantities until you type `done`, then asks for a savings goal.
+
+## Variables and types
+
+`stallName` and `productName` are `String` constants. `pricePerKg` and `discountEveryKg` are `int` constants. Inside `main`, `entry` stores the user's text and `kilograms` stores a parsed whole-number quantity. `const` is used for values that stay fixed while the program runs.
+
+## Conditionals
+
+`applyDiscount` calculates how many full 10 kg groups qualify for one free kilogram, then subtracts those free kilograms before multiplying by the price. `marketAdvice` uses an `if` decision to tell the customer whether the purchase qualifies and how many kilograms remain before the first free kilogram.
+
+## Loops
+
+The `for` loop prints prices from 1 through 12 kg. The quote-entry `while` loop keeps accepting quantities until the seller types `done`. The `while` loop in `kilogramsForSavingsGoal` increases the kilogram count until the discount savings reach the requested goal.
+
+## Functions
+
+- `main()` — no parameters; returns `void`. Runs the price list and customer prompts.
+- `applyDiscount(int kilograms)` — accepts kilograms; returns the discounted total as an `int` number of KSh.
+- `marketAdvice(int kilograms)` — accepts kilograms; returns a `String` describing the discount.
+- `kilogramsForSavingsGoal(int targetSavings)` — accepts a savings goal in KSh; returns the smallest kilogram quantity that reaches it.
+- `stdoutWrite(String text)` — accepts text; returns `void` and prints without moving to a new line.
+- `stdinRead()` — no parameters; returns the line typed by the user as a `String`.
+
+## Community stall changes
+
+This version is set up for Ekai's tilapia stall in Kalokol. It uses tilapia, KSh, and a sample price of KSh 350 per kilogram. Before submitting, replace the stall and product details and `pricePerKg` with details from a real stall in your community, then describe that change here in your own words.
+
+## Challenges and how I resolved them
+
+The discount calculation needs to count only complete groups of 10 kg. Integer division (`~/`) does that, so 9 kg earns no free kilogram and 10 kg earns one. That makes 9 kg and 10 kg cost the same. The price is stored as a whole number of KSh to avoid rounding issues in this example.
+
+## Example output
+
+`output.txt` contains a sample terminal transcript for the 9 kg and 10 kg comparison. Run the program yourself and replace it with the exact terminal output before submitting.
+
+  stdoutWrite('\nSavings goal in KSh: ');
+  final goal = int.tryParse(stdinRead().trim());
+  if (goal == null || goal <= 0) {
+    print('Enter a positive whole-number savings goal next time.');
+  } else {
+    final kilograms = kilogramsForSavingsGoal(goal);
+ print('Buy $kilograms kg to save at least KSh $goal.');
+  }
+}
+
+/// Returns the price after one kilogram is free for each complete 10 kg.
+int applyDiscount(int kilograms) {
+  final freeKilograms = kilograms ~/ discountEveryKg;
+  return (kilograms - freeKilograms) * pricePerKg;
+/// Gives a short explanation of whether [kilograms] earns the discount.
+String marketAdvice(int kilograms) {
+  if (kilograms >= discountEveryKg) {
+    final freeKilograms = kilograms ~/ discountEveryKg;
+    return 'You get $freeKilograms free kg of $productName.';
+  }
+  final remaining = discountEveryKg - kilograms;
+  return 'Buy $remaining more kg to get the first free kg.';
+}
+// Uses a while loop to find the first quantity that reaches [targetSavings].
+int kilogramsForSavingsGoal(int targetSavings) {
+  var kilograms = 0;
+  var savings = 0;
+  while (savings < targetSavings) {
+    kilograms++;
+    savings = (kilograms ~/ discountEveryKg) * pricePerKg;
+  }
+  return kilograms;
+}
+// These small wrappers keep the input and output calls easy to follow.
+void stdoutWrite(String text) => stdout.write(text);
+String stdinRead() => stdin.readLineSync() ?? '';
+
+Sample terminal transcript (expected; run the program and replace this with your actual terminal output):
+
+Ekai's Tilapia Stall
+Price: KSh 350 per kg
+Buy 9 kg and the next kilogram is free.
+
+Price list:
+1 kg: KSh 350
+2 kg: KSh 700
+3 kg: KSh 1050
+4 kg: KSh 1400
+5 kg: KSh 1750
+6 kg: KSh 2100
+7 kg: KSh 2450
+8 kg: KSh 2800
+9 kg: KSh 3150
+10 kg: KSh 3150
+11 kg: KSh 3500
+12 kg: KSh 3850
+
+Enter a quantity to get a quote, or type done to finish.
+Kilograms: 7
+Buy 3 more kg to get the first free kg. Total: KSh 2450.
+Kilograms: 10
+You get 1 free kg of tilapia. Total: KSh 3150.
+Kilograms: done
+
+Savings goal in KSh: 350
+Buy 10 kg to save at least KSh 350
